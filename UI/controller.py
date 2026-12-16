@@ -61,3 +61,37 @@ class Controller:
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
 
+    def handle_cammino_minimo(self, e):
+        """Callback per il pulsante 'Cammino Minimo'."""
+        # grafo non ancora creato (o vuoto): min/max sono None
+        min_p, max_p = self._model.get_edges_weight_min_max()
+        if min_p is None:
+            self._view.show_alert("Crea prima il grafo.")
+            return
+
+        # validazione della soglia (stessa di handle_conta_archi)
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except ValueError:
+            self._view.show_alert("Inserisci un numero valido per la soglia.")
+            return
+        if soglia < min_p or soglia > max_p:
+            self._view.show_alert(f"Soglia fuori range ({min_p:.2f}-{max_p:.2f})")
+            return
+
+        percorso, peso_totale = self._model.calcola_cammino_minimo(soglia)
+
+        self._view.lista_visualizzazione_3.controls.clear()  # pulisco i risultati precedenti
+        if not percorso:
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text("Nessun cammino valido con questa soglia."))
+        else:
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text(f"Cammino minimo (peso totale {peso_totale:.2f}):"))
+            # zip(percorso, percorso[1:]) accoppia ogni nodo col successivo = gli archi in ordine
+            for a, b in zip(percorso, percorso[1:]):
+                peso = self._model.G[a][b]["weight"]
+                self._view.lista_visualizzazione_3.controls.append(
+                    ft.Text(f"{a} --> {b}: {peso:.2f}"))
+        self._view.page.update()  # senza update() la UI non si ridisegna
+
